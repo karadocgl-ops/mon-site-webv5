@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breaking Bad</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: #0a0a0a;
+      background-image:
+        radial-gradient(ellipse at 20% 80%, #0d2210 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, #0a1a05 0%, transparent 50%);
+      min-height: 100vh;
+      color: #e8e8e0;
+      font-family: 'Share Tech Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    .bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== CASES STYLE MINECRAFT ========== */
+    .block {
+      border: 3px solid #b5f542;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+      background: rgba(10, 20, 5, 0.75);
+      margin-bottom: 20px;
+    }
+
+    .block-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #0a0a0a;
+      background: #b5f542;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .block-title .dot {
+      width: 8px; height: 8px;
+      background: #0a0a0a;
+      border-radius: 0;
+      flex-shrink: 0;
+    }
+
+    .block-body {
+      padding: 24px 28px;
+    }
+
+    /* ========== PAGE ========== */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* Bouton retour */
+    .home-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      background: #1a1a1a;
+      color: #f0e8d0;
+      text-decoration: none;
+      border: 3px solid #b5f542;
+      padding: 10px 18px;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.1em;
+      transition: transform 0.15s, box-shadow 0.15s;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .home-link:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+    }
+
+    /* ========== HEADER ========== */
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      animation: fadeDown 1s ease both;
+    }
+
+    .logo-block {
+      display: inline-block;
+      border: 3px solid #b5f542;
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+      background: rgba(10, 20, 5, 0.85);
+      padding: 24px 40px;
+    }
+
+    .logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(52px, 10vw, 90px);
+      font-weight: 700;
+      color: #e8e8e0;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .logo .elem {
+      background: #b5f542;
+      color: #0a0a0a;
+      padding: 0 6px;
+    }
+
+    .divider {
+      width: 60px;
+      height: 2px;
+      background: #b5f542;
+      margin: 16px auto 0;
+    }
+
+    /* ========== IMAGE ========== */
+    .image-block {
+      border: 3px solid #b5f542;
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+      margin-bottom: 20px;
+      animation: fadeUp 1s ease 0.2s both;
+      overflow: hidden;
+    }
+
+    .image-block img {
+      display: block;
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      filter: grayscale(20%) contrast(1.1);
+    }
+
+    /* ========== BADGES ========== */
+    .badges-block {
+      border: 3px solid #b5f542;
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+      background: rgba(10, 20, 5, 0.75);
+      margin-bottom: 20px;
+      animation: fadeUp 1s ease 0.3s both;
+    }
+
+    .badges-inner {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      border: 1px solid #b5f542;
+      color: #b5f542;
+      font-size: 11px;
+      padding: 6px 14px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: rgba(0,0,0,0.3);
+    }
+
+    /* ========== SYNOPSIS ========== */
+    .synopsis-block {
+      animation: fadeUp 1s ease 0.5s both;
+    }
+
+    .synopsis-text {
+      font-size: 15px;
+      line-height: 1.9;
+      color: #c8c8b8;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .synopsis-text .highlight { color: #b5f542; }
+
+    /* ========== PERSONNAGES ========== */
+    .characters-block {
+      animation: fadeUp 1s ease 0.7s both;
+    }
+
+    .chars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .char-card {
+      border: 2px solid #2a3a1a;
+      padding: 20px 22px;
+      background: rgba(5, 15, 5, 0.6);
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+      transition: border-color 0.3s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .char-card:hover {
+      border-color: #b5f542;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.4);
+    }
+
+    .char-elem {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      background: #b5f542;
+      color: #0a0a0a;
+      display: inline-block;
+      padding: 2px 7px;
+      margin-bottom: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .char-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      color: #e8e8e0;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .char-desc {
+      font-size: 12px;
+      color: #6a7a5a;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 500px) {
+      .chars-grid { grid-template-columns: 1fr; }
+      .block-body { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-canvas">
+    <svg width="100%" height="100%" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="120,80 140,50 160,80 150,110 130,110" fill="#1a3a2a" opacity="0">
+        <animateTransform attributeName="transform" type="rotate" from="0 140 80" to="360 140 80" dur="18s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.5;0.3;0.5;0" dur="9s" repeatCount="indefinite"/>
+      </polygon>
+      <polygon points="900,600 925,565 950,600 938,635 912,635" fill="#1a4a1a" opacity="0">
+        <animateTransform attributeName="transform" type="rotate" from="0 925 600" to="-360 925 600" dur="14s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.4;0.2;0.4;0" dur="7s" repeatCount="indefinite" begin="2s"/>
+      </polygon>
+      <polygon points="1050,150 1070,122 1090,150 1080,178 1060,178" fill="#1a3a10" opacity="0">
+        <animateTransform attributeName="transform" type="rotate" from="0 1070 150" to="-360 1070 150" dur="16s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.4;0.2;0;0.3;0" dur="8s" repeatCount="indefinite" begin="1s"/>
+      </polygon>
+      <polygon points="60,500 78,475 96,500 87,525 69,525" fill="#0a2a0a" opacity="0">
+        <animateTransform attributeName="transform" type="rotate" from="0 78 500" to="360 78 500" dur="20s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0.5;0;0.4;0" dur="10s" repeatCount="indefinite" begin="3s"/>
+      </polygon>
+      <text x="100" y="300" fill="#b5f542" font-family="Courier New" font-size="13" opacity="0">
+        C₁₀H₁₅N
+        <animate attributeName="opacity" values="0;0.12;0.08;0" dur="9s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -60" dur="9s" repeatCount="indefinite"/>
+      </text>
+      <text x="980" y="400" fill="#b5f542" font-family="Courier New" font-size="11" opacity="0">
+        CH₃NH₂
+        <animate attributeName="opacity" values="0;0.12;0.08;0" dur="11s" repeatCount="indefinite" begin="3s"/>
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -70" dur="11s" repeatCount="indefinite" begin="3s"/>
+      </text>
+      <text x="500" y="700" fill="#b5f542" font-family="Courier New" font-size="11" opacity="0">
+        P₂O₅ + HI
+        <animate attributeName="opacity" values="0;0.1;0.06;0" dur="13s" repeatCount="indefinite" begin="5s"/>
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -80" dur="13s" repeatCount="indefinite" begin="5s"/>
+      </text>
+      <text x="240" y="640" fill="#b5f542" font-family="Courier New" font-size="12" opacity="0">
+        C₂₁H₂₃NO₅
+        <animate attributeName="opacity" values="0;0.12;0.08;0" dur="10s" repeatCount="indefinite" begin="2s"/>
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -65" dur="10s" repeatCount="indefinite" begin="2s"/>
+      </text>
+      <text x="720" y="180" fill="#b5f542" font-family="Courier New" font-size="12" opacity="0">
+        NaOH + HCl
+        <animate attributeName="opacity" values="0;0.1;0.07;0" dur="12s" repeatCount="indefinite" begin="4s"/>
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -75" dur="12s" repeatCount="indefinite" begin="4s"/>
+      </text>
+    </svg>
+  </div>
+
+  <div class="page">
+
+    <a class="home-link" href="index.html">← Retour à l'accueil</a>
+
+    <!-- LOGO -->
+    <header>
+      <div class="logo-block">
+        <div class="logo">
+          <span class="elem">Br</span>eaking <span class="elem">Ba</span>d
+        </div>
+        <div class="divider"></div>
+      </div>
+    </header>
+
+    <!-- IMAGE -->
+    <div class="image-block">
+      <img src="images/labo.jpg"> alt="Walter White et Jesse Pinkman dans leur laboratoire">
+    </div>
+
+    <!-- BADGES -->
+    <div class="badges-block">
+      <div class="block-title">
+        <span class="dot"></span>
+        Infos
+      </div>
+      <div class="badges-inner">
+        <span class="badge">5 Saisons</span>
+        <span class="badge">58 nominations aux Emmy Awards</span>
+        <span class="badge">Crime</span>
+        <span class="badge">Thriller</span>
+      </div>
+    </div>
+
+    <!-- SYNOPSIS -->
+    <div class="block synopsis-block">
+      <div class="block-title">
+        <span class="dot"></span>
+        Synopsis
+      </div>
+      <div class="block-body">
+        <p class="synopsis-text">
+          <span class="highlight">Walter White</span>, 50 ans, professeur de chimie dans un lycee,
+          vit avec son fils handicape et sa femme enceinte a
+          <span class="highlight">Albuquerque, au Nouveau-Mexique</span>.
+          Lorsqu'on lui diagnostique un <span class="highlight">cancer du poumon en phase terminale</span>
+          avec une esperance de vie de deux ans, sa vie s'effondre.
+          <br><br>
+          Il decide alors de mettre en place un
+          <span class="highlight">laboratoire itinerant de methamphetamine</span>
+          pour l'aider a subvenir aux besoins de sa famille apres sa mort,
+          en s'associant avec l'un de ses anciens eleves,
+          <span class="highlight">Jesse Pinkman</span>.
+        </p>
+      </div>
+    </div>
+
+    <!-- PERSONNAGES -->
+    <div class="block characters-block">
+      <div class="block-title">
+        <span class="dot"></span>
+        Personnages principaux
+      </div>
+      <div class="block-body">
+        <div class="chars-grid">
+          <div class="char-card">
+            <span class="char-elem">W</span>
+            <div class="char-name">Walter White</div>
+            <div class="char-desc">Professeur de chimie, 50 ans. Diagnostique d'un cancer terminal, il devient fabricant de methamphetamine sous le pseudonyme <span style="color:#b5f542">Heisenberg</span>.</div>
+          </div>
+          <div class="char-card">
+            <span class="char-elem">JP</span>
+            <div class="char-name">Jesse Pinkman</div>
+            <div class="char-desc">Ancien eleve de Walter, petit dealer sans envergure. Devient son associe dans la fabrication et la distribution de drogue.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

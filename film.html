@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+
+  <title>Fight Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--panel:rgba(28,22,19,.9);--line:#6f5a4d;--accent:#f0b36d;--accent-dark:#c9873f;--text:#f4eadb;--muted:#c3b19d;--shadow:rgba(0,0,0,.45)}
+    body{background:#0f0d0b;color:var(--text);font-family:'Special Elite',cursive;overflow-x:hidden;min-height:100vh}
+    body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0,rgba(255,255,255,.02) 1px,transparent 1px,transparent 5px);pointer-events:none;z-index:1;opacity:.35}
+    .bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .vignette{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(8,5,5,.55) 100%);z-index:1;pointer-events:none}
+
+    .bubble{
+      position:absolute;bottom:-120px;border-radius:50%;
+      border:2px solid rgba(255,90,190,.65);
+      background:radial-gradient(circle at 35% 35%,rgba(255,240,250,.7) 0,rgba(255,140,210,.45) 28%,rgba(255,70,170,.28) 55%,transparent 72%);
+      box-shadow:0 0 18px rgba(255,105,180,.45),0 0 40px rgba(255,20,147,.28),inset 0 0 14px rgba(255,255,255,.22);
+      animation:bubbleRise var(--dur,10s) ease-in infinite var(--delay,0s)
+    }
+    @keyframes bubbleRise{
+      0%{transform:translateY(0) translateX(0) scale(.3);opacity:0}
+      10%{opacity:.95;transform:translateY(-5vh) translateX(var(--sway,10px)) scale(1)}
+      50%{opacity:.65;transform:translateY(-50vh) translateX(calc(var(--sway,10px) * -1))}
+      90%{opacity:.25}
+      100%{transform:translateY(-115vh) translateX(var(--sway,10px)) scale(.82);opacity:0}
+    }
+
+    .glitch-line{
+      position:absolute;left:0;width:100%;height:3px;
+      background:linear-gradient(90deg,transparent 0,rgba(255,80,170,.9) 15%,rgba(255,190,230,.95) 50%,rgba(255,80,170,.9) 85%,transparent 100%);
+      box-shadow:0 0 12px rgba(255,100,180,.45);
+      animation:glitchMove var(--dur,7s) ease-in-out infinite var(--delay,0s)
+    }
+    @keyframes glitchMove{
+      0%,100%{transform:scaleX(0);opacity:0}
+      46%{transform:scaleX(.15);opacity:0}
+      48%{transform:scaleX(1);opacity:1}
+      50%{transform:scaleX(.75);opacity:.85}
+      52%{transform:scaleX(1);opacity:1}
+      56%{transform:scaleX(0);opacity:0}
+    }
+
+    .subliminal{
+      position:absolute;font-family:'Anton',sans-serif;text-transform:uppercase;white-space:nowrap;
+      letter-spacing:.1em;font-size:var(--sz,80px);color:rgba(255,130,200,.09);
+      text-shadow:0 0 12px rgba(255,70,170,.15);
+      animation:flashSub var(--dur,12s) steps(1,end) infinite var(--delay,0s)
+    }
+    .durden{
+      color:rgba(255,170,220,.18);
+      text-shadow:0 0 10px rgba(255,70,170,.35),2px 0 0 rgba(255,255,255,.12),-2px 0 0 rgba(255,0,120,.18);
+      animation:flashDurden 8s steps(1,end) infinite .5s
+    }
+    @keyframes flashSub{
+      0%,100%,8%,10%,24%,26%,49%,51%,74%,76%{opacity:0}
+      9%{opacity:.08} 25%{opacity:.07} 50%{opacity:.11} 75%{opacity:.08}
+    }
+    @keyframes flashDurden{
+      0%,100%,5%,7%,15%,17%,25%,27%,35%,37%,45%,47%,55%,57%,65%,67%,75%,77%,85%,87%{opacity:0}
+      6%{opacity:.22} 16%{opacity:.14} 26%{opacity:.24} 36%{opacity:.16}
+      46%{opacity:.24} 56%{opacity:.18} 66%{opacity:.24} 76%{opacity:.17} 86%{opacity:.24}
+    }
+
+    .page{position:relative;z-index:3;max-width:920px;margin:0 auto;padding:20px 24px 70px}
+    .home-link{display:inline-block;margin-bottom:14px;background:#1a1a1a;color:#f0e8d0;text-decoration:none;border:4px solid #444;padding:10px 18px;box-shadow:6px 6px 0 rgba(0,0,0,.35);font-size:20px;transition:transform .15s,box-shadow .15s}
+    .home-link:hover{background:#2e2e2e;transform:translate(-2px,-2px);box-shadow:8px 8px 0 rgba(0,0,0,.35)}
+
+    .hero,.info-row,.two-col,.rules-section{background:var(--panel);border:2px solid var(--line);box-shadow:0 18px 40px var(--shadow)}
+    .hero{padding:24px 32px 30px;margin-bottom:24px}
+    .hero-image{display:block;width:100%;max-height:360px;object-fit:cover;border:3px solid var(--accent-dark);margin-bottom:18px;filter:contrast(1.05) saturate(.9) sepia(.12)}
+    .hero-eyebrow,.label{font-family:'Anton',sans-serif;color:var(--accent);text-transform:uppercase}
+    .hero-eyebrow{font-size:12px;letter-spacing:.3em;margin-bottom:16px}
+    .hero-title{font-family:'Anton',sans-serif;font-size:clamp(72px,15vw,140px);line-height:.9;text-transform:uppercase;letter-spacing:.02em}
+    .hero-title .f{color:var(--text)}
+    .hero-title .c{color:var(--accent);display:block;margin-left:18px}
+
+    .info-row{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:24px}
+    .info-cell{padding:22px 20px;border-right:1px solid var(--line)}
+    .info-cell:last-child{border-right:none}
+    .info-val{display:block;font-family:'Anton',sans-serif;font-size:30px;color:var(--accent);margin-bottom:6px}
+    .info-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em}
+
+    .two-col{display:grid;grid-template-columns:1fr 1.8fr;margin-bottom:24px}
+    .col-left{padding:30px 24px;border-right:1px solid var(--line)}
+    .col-right{padding:30px 28px}
+    .label{font-size:12px;letter-spacing:.25em;margin-bottom:18px}
+
+    .char-item{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .char-item:last-child{padding-bottom:0;margin-bottom:0;border-bottom:none}
+    .char-name{font-family:'Anton',sans-serif;font-size:24px;color:var(--text);margin-bottom:5px;text-transform:uppercase}
+    .char-actor{display:block;color:var(--accent);font-size:13px;margin-bottom:8px}
+    .char-desc,.r-text{color:var(--muted);font-size:14px;line-height:1.7}
+
+    .synopsis-text p{font-size:16px;line-height:1.9;color:var(--muted);margin-bottom:14px}
+    .synopsis-text .em{color:var(--text);font-style:italic}
+    .synopsis-text .k{color:var(--accent)}
+
+    .rules-section{padding:28px}
+    .rules-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+    .rule{background:rgba(255,255,255,.03);border-left:4px solid var(--accent);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+    .r-num{font-family:'Anton',sans-serif;font-size:28px;color:var(--accent);line-height:1;min-width:34px}
+    .r-text{padding-top:2px}
+
+    @media (max-width:640px){
+      .info-row{grid-template-columns:repeat(2,1fr)}
+      .two-col{grid-template-columns:1fr}
+      .col-left{border-right:none;border-bottom:1px solid var(--line)}
+      .rules-grid{grid-template-columns:1fr}
+      .hero-title .c{margin-left:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-canvas">
+    <div class="bubble" style="width:60px;height:60px;left:8%;--dur:12s;--delay:0s;--sway:15px"></div>
+    <div class="bubble" style="width:30px;height:30px;left:20%;--dur:9s;--delay:1s;--sway:-20px"></div>
+    <div class="bubble" style="width:80px;height:80px;left:35%;--dur:15s;--delay:2s;--sway:25px"></div>
+    <div class="bubble" style="width:45px;height:45px;left:50%;--dur:11s;--delay:.5s;--sway:-15px"></div>
+    <div class="bubble" style="width:25px;height:25px;left:65%;--dur:8s;--delay:3s;--sway:10px"></div>
+    <div class="bubble" style="width:70px;height:70px;left:75%;--dur:13s;--delay:1.5s;--sway:-25px"></div>
+    <div class="bubble" style="width:35px;height:35px;left:88%;--dur:10s;--delay:4s;--sway:20px"></div>
+    <div class="bubble" style="width:55px;height:55px;left:42%;--dur:14s;--delay:2.5s;--sway:-10px"></div>
+    <div class="bubble" style="width:90px;height:90px;left:58%;--dur:16s;--delay:.8s;--sway:-30px"></div>
+
+    <div class="glitch-line" style="top:18%;--dur:7s;--delay:0s"></div>
+    <div class="glitch-line" style="top:42%;--dur:9s;--delay:2s"></div>
+    <div class="glitch-line" style="top:67%;--dur:6s;--delay:4s"></div>
+
+    <div class="subliminal" style="left:5%;top:20%;--dur:13s;--delay:0s;--sz:120px">TYLER</div>
+    <div class="subliminal durden" style="left:30%;top:55%;--sz:80px">DURDEN</div>
+    <div class="subliminal" style="left:60%;top:30%;--dur:15s;--delay:6s;--sz:60px">SOAP</div>
+    <div class="subliminal" style="left:20%;top:75%;--dur:11s;--delay:1.5s;--sz:100px">FIGHT</div>
+    <div class="subliminal" style="left:70%;top:70%;--dur:8s;--delay:4.5s;--sz:70px">RULES</div>
+  </div>
+
+  <div class="vignette"></div>
+
+  <div class="page">
+    <a class="home-link" href="index.html">← Retour à l'accueil</a>
+
+    <div class="hero">
+      <img class="hero-image" src="images/fightclub.jpg" alt="Image du film Fight Club">
+      <div class="hero-eyebrow">David Fincher - 1999</div>
+      <div class="hero-title"><span class="f">Fight</span><span class="c">Club</span></div>
+    </div>
+
+    <div class="info-row">
+      <div class="info-cell"><span class="info-val">1999</span><span class="info-lbl">Annee</span></div>
+      <div class="info-cell"><span class="info-val">1h39</span><span class="info-lbl">Duree</span></div>
+      <div class="info-cell"><span class="info-val">8.8</span><span class="info-lbl">IMDb</span></div>
+      <div class="info-cell"><span class="info-val">18+</span><span class="info-lbl">Age</span></div>
+    </div>
+
+    <div class="two-col">
+      <div class="col-left">
+        <div class="label">Personnages</div>
+        <div class="char-item"><div class="char-name">Le Narrateur</div><span class="char-actor">Edward Norton</span><div class="char-desc">Cadre insomniaque et vide. Sa rencontre avec Tyler va tout fracasser.</div></div>
+        <div class="char-item"><div class="char-name">Tyler Durden</div><span class="char-actor">Brad Pitt</span><div class="char-desc">Libre, violent, magnetique. Il dit a voix haute ce que tout le monde pense.</div></div>
+        <div class="char-item"><div class="char-name">Marla Singer</div><span class="char-actor">Helena Bonham Carter</span><div class="char-desc">Autodestructrice et imprevisible. Elle est le chaos entre les deux hommes.</div></div>
+      </div>
+
+      <div class="col-right">
+        <div class="label">Synopsis</div>
+        <div class="synopsis-text">
+          <p>Un <span class="em">narrateur sans nom</span> vegete dans une vie aseptisee. Sa vie bascule le jour ou il rencontre <span class="k">Tyler Durden</span>, un vendeur de savon au charisme devastateur.</p>
+          <p>Ensemble, ils creent un <span class="em">club de combat clandestin</span>. Ce qui commence comme une liberation devient vite une <span class="k">machine incontrôlable</span>.</p>
+          <p>Mais le narrateur comprend que Tyler cache quelque chose d'enorme qui le concerne directement.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules-section">
+      <div class="label">Les 8 regles du Fight Club</div>
+      <div class="rules-grid">
+        <div class="rule"><span class="r-num">01</span><span class="r-text">On ne parle pas du Fight Club.</span></div>
+        <div class="rule"><span class="r-num">02</span><span class="r-text">On ne parle pas du Fight Club.</span></div>
+        <div class="rule"><span class="r-num">03</span><span class="r-text">Si quelqu'un crie stop, le combat s'arrete.</span></div>
+        <div class="rule"><span class="r-num">04</span><span class="r-text">Deux hommes par combat, pas plus.</span></div>
+        <div class="rule"><span class="r-num">05</span><span class="r-text">Un seul combat a la fois.</span></div>
+        <div class="rule"><span class="r-num">06</span><span class="r-text">Pas de chemise, pas de chaussures.</span></div>
+        <div class="rule"><span class="r-num">07</span><span class="r-text">Les combats durent aussi longtemps qu'il le faut.</span></div>
+        <div class="rule"><span class="r-num">08</span><span class="r-text">Si c'est ta premiere nuit, tu dois te battre.</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
